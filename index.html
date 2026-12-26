@@ -384,9 +384,17 @@ footer a.dev-link:hover{color:var(--accent);transform:none}
    Trending  : img1a.jpg, img2a.jpg ... img10a.jpg
    Using a folder? set IMG_FOLDER = 'images/'.  Other format? change IMG_EXT. */
 const IMG_FOLDER = '';
-const IMG_EXT = 'jpeg';
+const IMG_EXT = 'jpg';
 const gSrc = n => `${IMG_FOLDER}img${n}.${IMG_EXT}`;
 const tSrc = n => `${IMG_FOLDER}img${n}a.${IMG_EXT}`;
+/* If an image fails, try other common extensions before showing the flower tile */
+function tryNext(el,fb){
+  const s = el.getAttribute('src'); if(!s || s.startsWith('data:')) return;
+  const list = [IMG_EXT,...['jpg','jpeg','png','webp','JPG','JPEG','PNG'].filter(e=>e!==IMG_EXT)];
+  const k = +(el.dataset.k||1);
+  if(k<list.length){ el.dataset.k = k+1; el.src = s.replace(/\.[^./]+$/,'.'+list[k]); }
+  else { el.onerror = null; el.src = fb; }
+}
 const COL = {yellow:'#f9c923',pink:'#ff6fa5',blue:'#4da6ff',white:'#b9a9a0',violet:'#8e5cf0'};
 const FLOWERS = [
   {t:'Sunshine Sunflowers', c:'yellow', i:'photo-1470509037663-253afd7f0f51'},
@@ -402,7 +410,7 @@ const FLOWERS = [
 ];
 const EMOJI = {yellow:'🌻',pink:'🌸',blue:'💠',white:'🤍',violet:'🪻'};
 const FALLBACK = f => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='500'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${COL[f.c]}'/><stop offset='1' stop-color='#fff'/></linearGradient></defs><rect width='400' height='500' fill='url(#g)'/><text x='50%' y='52%' font-size='120' text-anchor='middle'>${EMOJI[f.c]}</text></svg>`)}`;
-const imgTag = (f,src) => `<img loading="lazy" src="${src}" alt="${f.t}" onerror="this.onerror=null;this.src='${FALLBACK(f)}'">`;
+const imgTag = (f,src) => `<img loading="lazy" src="${src}" alt="${f.t}" onerror="tryNext(this,'${FALLBACK(f).replace(/'/g,'%27')}')">`;
 
 /* ---------- Loader ---------- */
 window.addEventListener('load',()=>setTimeout(()=>document.getElementById('loader').classList.add('hide'),1400));
@@ -444,7 +452,7 @@ function openLB(i,mode=lbMode){
   lbMode = mode;
   cur = (i+FLOWERS.length)%FLOWERS.length; const f = FLOWERS[cur];
   const im = document.getElementById('lbImg');
-  im.onerror = ()=>{im.onerror=null;im.src=FALLBACK(f)};
+  im.dataset.k = 1; im.onerror = ()=>tryNext(im,FALLBACK(f));
   im.src = (mode==='a'?tSrc:gSrc)(cur+1); im.alt = f.t;
   document.getElementById('lbTitle').textContent = f.t;
   document.getElementById('lbColor').textContent = f.c[0].toUpperCase()+f.c.slice(1)+' collection';
