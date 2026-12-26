@@ -51,7 +51,10 @@ section{padding:90px 0;position:relative;overflow-x:clip}
 .logo-ring img{width:124px;height:124px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 30px #ff6fa555;animation:logoPop 1.8s ease-in-out infinite}
 @keyframes logoPop{50%{transform:scale(1.07)}}
 @keyframes spin{to{transform:rotate(360deg)}}
-#loader h3{margin-top:28px;letter-spacing:3px;font-size:1.2rem;animation:pulse 1.4s infinite}
+#welcome{margin-top:34px;font-family:'Playfair Display',serif;font-size:clamp(1.1rem,4.8vw,1.7rem);font-weight:700;display:flex;flex-wrap:wrap;justify-content:center;max-width:92vw;padding:0 10px;text-align:center}
+#welcome span{opacity:0;display:inline-block;transform:translateY(16px) scale(.5);animation:letterIn .5s forwards}
+#welcome .sp{width:.4em}
+@keyframes letterIn{to{opacity:1;transform:none}}
 @keyframes pulse{50%{opacity:.4}}
 
 /* ---------- Navbar ---------- */
@@ -72,8 +75,9 @@ section{padding:90px 0;position:relative;overflow-x:clip}
 
 /* ---------- Hero (parallax) ---------- */
 #home{min-height:100vh;display:flex;align-items:center;color:#fff;overflow:hidden;padding:0}
-.parallax-bg{position:absolute;inset:-15% 0;background:url('https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1800&q=70') center/cover,linear-gradient(135deg,#ff6fa5,#8e5cf0);will-change:transform;z-index:-2}
-#home::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#2b1442cc,#ff6fa555);z-index:-1}
+.parallax-bg{position:absolute;inset:-15% 0;background:linear-gradient(135deg,#ff9a9e 0%,#f9c923 22%,#ff6fa5 45%,#4da6ff 72%,#8e5cf0 100%);background-size:220% 220%;animation:gradMove 14s ease infinite;will-change:transform;z-index:-2}
+#home::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#2b144299,#2b144255);z-index:-1}
+@keyframes gradMove{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 .hero h1{font-size:clamp(2.6rem,7vw,5rem);font-weight:700;line-height:1.1}
 .hero p.lead{max-width:520px;opacity:.95}
 .btn-accent{background:var(--accent);color:#fff;border:none;border-radius:50px;padding:12px 30px;font-weight:500;transition:.3s;box-shadow:0 8px 24px #0003}
@@ -126,6 +130,14 @@ section{padding:90px 0;position:relative;overflow-x:clip}
   display:grid;place-items:center;transition:.3s;z-index:3;box-shadow:0 3px 10px #0003}
 .share-btn:hover{background:var(--c,var(--accent));color:#fff;transform:rotate(20deg) scale(1.1)}
 
+/* Image loaders (shimmer + spinner until the photo is ready) */
+.tcard,.gcard{background:linear-gradient(110deg,#f3e3f0 30%,#fff 50%,#f3e3f0 70%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+.tcard.loaded,.gcard.loaded{animation:none;background:#fff}
+.tcard img,.gcard img{opacity:0;transition:opacity .7s,transform .6s}
+.tcard.loaded img,.gcard.loaded img{opacity:1}
+.tcard:not(.loaded)::after,.gcard:not(.loaded)::after{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;
+  border:4px solid #fff;border-top-color:var(--c);border-radius:50%;animation:spin .8s linear infinite;z-index:1;box-shadow:0 0 0 1px #0001}
+@keyframes shimmer{to{background-position:-200% 0}}
 /* Parallax band */
 .band{min-height:420px;display:flex;align-items:center;color:#fff;text-align:center;overflow:hidden}
 .band .parallax-bg{background:url('https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=1800&q=70') center/cover,linear-gradient(135deg,#4da6ff,#8e5cf0)}
@@ -200,7 +212,7 @@ footer a.dev-link:hover{color:var(--accent);transform:none}
       <img src="icon.png" alt="SV Flower Shop logo" onerror="this.outerHTML='&#127800;'">
     </div>
   </div>
-  <h3>SV FLOWER SHOP</h3>
+  <div id="welcome" aria-label="Welcome to SV Flower Shop"></div>
 </div>
 
 <!-- Navbar -->
@@ -410,11 +422,22 @@ const FLOWERS = [
 ];
 const EMOJI = {yellow:'🌻',pink:'🌸',blue:'💠',white:'🤍',violet:'🪻'};
 const FALLBACK = f => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='500'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${COL[f.c]}'/><stop offset='1' stop-color='#fff'/></linearGradient></defs><rect width='400' height='500' fill='url(#g)'/><text x='50%' y='52%' font-size='120' text-anchor='middle'>${EMOJI[f.c]}</text></svg>`)}`;
-const imgTag = (f,src) => `<img loading="lazy" src="${src}" alt="${f.t}" onerror="tryNext(this,'${FALLBACK(f).replace(/'/g,'%27')}')">`;
+const imgTag = (f,src) => `<img loading="lazy" src="${src}" alt="${f.t}" onload="this.parentElement.classList.add('loaded')" onerror="tryNext(this,'${FALLBACK(f).replace(/'/g,'%27')}')">`;
 
 /* ---------- Loader ---------- */
-window.addEventListener('load',()=>setTimeout(()=>document.getElementById('loader').classList.add('hide'),1400));
-setTimeout(()=>document.getElementById('loader').classList.add('hide'),4000);
+const hideLoader = ()=>document.getElementById('loader').classList.add('hide');
+const t0 = Date.now();
+/* Welcome text – letter by letter */
+(function(){
+  const box = document.getElementById('welcome'), cs = ['#f2b705','#ff6fa5','#4da6ff','#b9a9a0','#8e5cf0'];
+  [...'Welcome to SV Flower Shop'].forEach((ch,i)=>{
+    const s = document.createElement('span');
+    if(ch===' '){ s.className='sp'; s.innerHTML='&nbsp;'; } else { s.textContent=ch; s.style.color=cs[i%cs.length]; }
+    s.style.animationDelay = (0.5+i*0.09)+'s'; box.appendChild(s);
+  });
+})();
+window.addEventListener('load',()=>setTimeout(hideLoader,Math.max(300,3300-(Date.now()-t0))));
+setTimeout(hideLoader,6500);
 
 /* ---------- Build trending + gallery ---------- */
 const trendHTML = FLOWERS.map((f,i)=>`<div class="tcard" style="--c:${COL[f.c]}" data-i="${i}" data-m="a">${imgTag(f,tSrc(i+1))}<div class="cap"><b>${f.t}</b></div></div>`).join('');
