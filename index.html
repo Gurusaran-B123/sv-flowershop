@@ -311,7 +311,7 @@ footer a.dev-link:hover{color:var(--accent);transform:none}
         <div class="contact-box h-100 text-center">
           <h4>SV Flower Shop</h4>
           <p class="mb-2"><i class="bi bi-geo-alt-fill text-accent"></i> Iyyanar Kovil, vallam, Thanjavur Tamilnadu-6013403, India</p>
-          <p class="mb-2"><i class="bi bi-telephone-fill text-accent"></i> <a href="tel:+919360651356" class="text-decoration-none text-reset">+91 00000 00000</a></p>
+          <p class="mb-2"><i class="bi bi-telephone-fill text-accent"></i> <a href="tel:+919360651356" class="text-decoration-none text-reset">+91 9360651356</a></p>
           <p class="mb-2"><i class="bi bi-envelope-fill text-accent"></i> svflower49tn@gmail.com</p>
         
           <a class="btn btn-success rounded-pill" id="wa" href="https://wa.me/919360651356" target="_blank"><i class="bi bi-whatsapp"></i> Order on WhatsApp</a>
@@ -367,7 +367,7 @@ footer a.dev-link:hover{color:var(--accent);transform:none}
 <script>
 /* ---------- Data ---------- */
 /* ===== YOUR IMAGES (upload to GitHub next to index.html) =====
-   Gallery   : img1.jpg, img2.jpg ... img10.jpg
+   Gallery   : img1.jpg, img2.jpg ... img20.jpg
    Trending  : img1a.jpg, img2a.jpg ... img10a.jpg
    Using a folder? set IMG_FOLDER = 'images/'.  Other format? change IMG_EXT. */
 const IMG_FOLDER = 'images/';
@@ -395,6 +395,14 @@ const FLOWERS = [
   {t:'White Jasmine Strings',c:'white', i:'photo-1496062031456-07b8f162a322'},
   {t:'Purple Orchid Luxe',  c:'violet', i:'photo-1508610048659-a06b669e3321'}
 ];
+/* ===== GALLERY NAMES (20 photos: img1 ... img20, in this order) =====
+   Rename the words between the quotes to match your photos. */
+const GTITLES = ['Sunshine Sunflowers','Rose Blush Bouquet','Blue Hydrangea Dream','Pure White Lilies','Violet Lavender Mix',
+  'Golden Marigold Garland','Pink Tulip Charm','Bluebell Whispers','White Jasmine Strings','Purple Orchid Luxe',
+  'Yellow Daisy Joy','Pink Peony Bliss','Blue Iris Calm','White Rose Elegance','Violet Wisteria Dream',
+  'Wedding Flower Malai','Pink Carnation Cheer','Blue Delphinium Sky','White Lotus Grace','Violet Petunia Charm'];
+const GCOLS = ['yellow','pink','blue','white','violet'];   /* colour dot cycles in this order */
+const GALLERY = GTITLES.map((t,i)=>({t, c:GCOLS[i%5]}));
 const EMOJI = {yellow:'🌻',pink:'🌸',blue:'💠',white:'🤍',violet:'🪻'};
 const FALLBACK = f => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='500'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${COL[f.c]}'/><stop offset='1' stop-color='#fff'/></linearGradient></defs><rect width='400' height='500' fill='url(#g)'/><text x='50%' y='52%' font-size='120' text-anchor='middle'>${EMOJI[f.c]}</text></svg>`)}`;
 const imgTag = (f,src) => `<img loading="lazy" src="${src}" alt="${f.t}" onload="this.parentElement.classList.add('loaded')" onerror="tryNext(this,'${FALLBACK(f).replace(/'/g,'%27')}')">`;
@@ -431,7 +439,7 @@ const rev = [...FLOWERS].reverse();
 const trendHTML2 = rev.map(f=>{const i=FLOWERS.indexOf(f);return `<div class="tcard" style="--c:${COL[f.c]}" data-i="${i}" data-m="a">${imgTag(f,tSrc(i+1))}<div class="cap"><b>${f.t}</b></div></div>`}).join('');
 document.getElementById('track2').innerHTML = trendHTML2 + trendHTML2;
 
-document.getElementById('grid').innerHTML = FLOWERS.map((f,i)=>`
+document.getElementById('grid').innerHTML = GALLERY.map((f,i)=>`
  <div class="col-6 col-md-4 col-lg-3 gitem reveal zoom" data-c="${f.c}">
   <div class="gcard" style="--c:${COL[f.c]}" data-i="${i}">
    ${imgTag(f,gSrc(i+1))}<span class="dot"></span>
@@ -443,8 +451,8 @@ document.getElementById('grid').innerHTML = FLOWERS.map((f,i)=>`
 const toast = m => {const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
 
 /* ---------- Share ---------- */
-async function share(i){
-  const f = FLOWERS[i];
+async function share(i,mode=''){
+  const f = (mode==='a'?FLOWERS:GALLERY)[i];
   const data = {title:'SV Flower Shop – '+f.t, text:`Look at this beautiful ${f.t} from SV Flower Shop 🌸`, url: location.href.split('#')[0]+'#gallery'};
   try{
     if(navigator.share){ await navigator.share(data); }
@@ -458,25 +466,25 @@ const lb = document.getElementById('lb');
 let lbMode = '';
 function openLB(i,mode=lbMode){
   lbMode = mode;
-  cur = (i+FLOWERS.length)%FLOWERS.length; const f = FLOWERS[cur];
+  const L = mode==='a'?FLOWERS:GALLERY; cur = (i+L.length)%L.length; const f = L[cur];
   const im = document.getElementById('lbImg');
   im.dataset.k = 1; im.onerror = ()=>tryNext(im,FALLBACK(f));
   im.src = (mode==='a'?tSrc:gSrc)(cur+1); im.alt = f.t;
   document.getElementById('lbTitle').textContent = f.t;
   document.getElementById('lbColor').textContent = f.c[0].toUpperCase()+f.c.slice(1)+' collection';
-  document.getElementById('lbWa').href = 'https://wa.me/910000000000?text='+encodeURIComponent('Hi SV Flower Shop, I want to order: '+f.t);
+  document.getElementById('lbWa').href = 'https://wa.me/919360651356?text='+encodeURIComponent('Hi SV Flower Shop, I want to order: '+f.t);
   lb.classList.add('open'); document.body.style.overflow='hidden';
 }
 const closeLB = ()=>{lb.classList.remove('open');document.body.style.overflow=''};
 document.addEventListener('click',e=>{
-  const sb = e.target.closest('[data-share]'); if(sb){e.stopPropagation();share(+sb.dataset.share);return}
+  const sb = e.target.closest('[data-share]'); if(sb){e.stopPropagation();share(+sb.dataset.share,'');return}
   const card = e.target.closest('.gcard,.tcard'); if(card){openLB(+card.dataset.i, card.dataset.m||'')}
 });
 document.getElementById('lbClose').onclick = closeLB;
 lb.addEventListener('click',e=>{if(e.target===lb)closeLB()});
 document.getElementById('lbPrev').onclick = ()=>openLB(cur-1);
 document.getElementById('lbNext').onclick = ()=>openLB(cur+1);
-document.getElementById('lbShare').onclick = ()=>share(cur);
+document.getElementById('lbShare').onclick = ()=>share(cur,lbMode);
 document.addEventListener('keydown',e=>{ if(!lb.classList.contains('open'))return;
   if(e.key==='Escape')closeLB(); if(e.key==='ArrowLeft')openLB(cur-1); if(e.key==='ArrowRight')openLB(cur+1)});
 
