@@ -433,10 +433,10 @@ window.addEventListener('load',()=>setTimeout(hideLoader,Math.max(300,4200-(Date
 setTimeout(hideLoader,7000);
 
 /* ---------- Build trending + gallery ---------- */
-const trendHTML = FLOWERS.map((f,i)=>`<div class="tcard" style="--c:${COL[f.c]}" data-i="${i}" data-m="a">${imgTag(f,tSrc(i+1))}<div class="cap"><b>${f.t}</b></div></div>`).join('');
+const trendHTML = FLOWERS.map((f,i)=>`<div class="tcard" style="--c:${COL[f.c]}" data-i="${i}" data-m="a">${imgTag(f,tSrc(i+1))}</div>`).join('');
 document.getElementById('track1').innerHTML = trendHTML + trendHTML;
 const rev = [...FLOWERS].reverse();
-const trendHTML2 = rev.map(f=>{const i=FLOWERS.indexOf(f);return `<div class="tcard" style="--c:${COL[f.c]}" data-i="${i}" data-m="a">${imgTag(f,tSrc(i+1))}<div class="cap"><b>${f.t}</b></div></div>`}).join('');
+const trendHTML2 = rev.map(f=>{const i=FLOWERS.indexOf(f);return `<div class="tcard" style="--c:${COL[f.c]}" data-i="${i}" data-m="a">${imgTag(f,tSrc(i+1))}</div>`}).join('');
 document.getElementById('track2').innerHTML = trendHTML2 + trendHTML2;
 
 document.getElementById('grid').innerHTML = GALLERY.map((f,i)=>`
@@ -444,7 +444,6 @@ document.getElementById('grid').innerHTML = GALLERY.map((f,i)=>`
   <div class="gcard" style="--c:${COL[f.c]}" data-i="${i}">
    ${imgTag(f,gSrc(i+1))}<span class="dot"></span>
    <button class="share-btn" data-share="${i}" aria-label="Share"><i class="bi bi-share-fill"></i></button>
-   <div class="ov"><h6 class="mb-0">${f.t}</h6><small><i class="bi bi-eye"></i> Tap to view</small></div>
   </div></div>`).join('');
 
 /* ---------- Toast ---------- */
