@@ -151,7 +151,7 @@ footer a.dev-link:hover{color:var(--accent);transform:none}
 .lb-box{background:#fff;border-radius:24px;max-width:860px;width:100%;overflow:hidden;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .lb-box img{width:100%;max-height:62vh;object-fit:cover;display:block}
-.lb-info{padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lb-info{padding:16px 22px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:none;background:#fff;font-size:1.3rem}
 .lb-close{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:none;background:#fff;font-size:1.3rem}
 
@@ -311,7 +311,7 @@ footer a.dev-link:hover{color:var(--accent);transform:none}
         <div class="contact-box h-100 text-center">
           <h4>SV Flower Shop</h4>
           <p class="mb-2"><i class="bi bi-geo-alt-fill text-accent"></i> Iyyanar Kovil, vallam, Thanjavur Tamilnadu-6013403, India</p>
-          <p class="mb-2"><i class="bi bi-telephone-fill text-accent"></i> <a href="tel:+919360651356" class="text-decoration-none text-reset">+91 9360651356</a></p>
+          <p class="mb-2"><i class="bi bi-telephone-fill text-accent"></i> <a href="tel:+919360651356" class="text-decoration-none text-reset">+91 00000 00000</a></p>
           <p class="mb-2"><i class="bi bi-envelope-fill text-accent"></i> svflower49tn@gmail.com</p>
         
           <a class="btn btn-success rounded-pill" id="wa" href="https://wa.me/919360651356" target="_blank"><i class="bi bi-whatsapp"></i> Order on WhatsApp</a>
@@ -341,7 +341,6 @@ footer a.dev-link:hover{color:var(--accent);transform:none}
   <div class="lb-box">
     <img id="lbImg" alt="">
     <div class="lb-info">
-      <div><h5 class="mb-0" id="lbTitle"></h5><small class="text-muted" id="lbColor"></small></div>
       <div class="d-flex gap-2">
         <a class="btn btn-sm btn-success rounded-pill" id="lbWa" target="_blank"><i class="bi bi-whatsapp"></i> Order</a>
         <button class="btn btn-sm btn-accent" id="lbShare"><i class="bi bi-share-fill"></i> Share</button>
@@ -469,9 +468,7 @@ function openLB(i,mode=lbMode){
   const im = document.getElementById('lbImg');
   im.dataset.k = 1; im.onerror = ()=>tryNext(im,FALLBACK(f));
   im.src = (mode==='a'?tSrc:gSrc)(cur+1); im.alt = f.t;
-  document.getElementById('lbTitle').textContent = f.t;
-  document.getElementById('lbColor').textContent = f.c[0].toUpperCase()+f.c.slice(1)+' collection';
-  document.getElementById('lbWa').href = 'https://wa.me/919360651356?text='+encodeURIComponent('Hi SV Flower Shop, I want to order: '+f.t);
+  document.getElementById('lbWa').href = 'https://wa.me/910000000000?text='+encodeURIComponent('Hi SV Flower Shop, I want to order: '+f.t);
   lb.classList.add('open'); document.body.style.overflow='hidden';
 }
 const closeLB = ()=>{lb.classList.remove('open');document.body.style.overflow=''};
